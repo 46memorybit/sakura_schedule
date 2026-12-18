@@ -105,7 +105,8 @@ label.field-label {
 }
 
 input[type="date"],
-input[type="search"] {
+input[type="search"],
+textarea.word-input {
   width: 100%;
   border: 1px solid var(--border);
   border-radius: 7px;
@@ -113,6 +114,13 @@ input[type="search"] {
   background: #fff;
   color: var(--text);
   font-size: 14px;
+}
+
+textarea.word-input {
+  min-height: 92px;
+  resize: vertical;
+  font-family: inherit;
+  line-height: 1.6;
 }
 
 input:disabled {
@@ -480,6 +488,33 @@ td.members { min-width: 150px; }
 
         <div class="help">
           複数選択できます。未選択の場合はすべて対象です。
+        </div>
+      </div>
+
+      <!-- 含まれるワード・除外ワード -->
+      <div class="form-group">
+        <label class="field-label" for="includeWords">含まれるワード</label>
+        <textarea
+          id="includeWords"
+          class="word-input"
+          placeholder="例：小島凪紗&#10;サクラミーツ"
+          disabled></textarea>
+        <div class="help">
+          入力したワードをすべて含むレコードだけを表示します（AND検索）。
+          改行・カンマ・読点で複数指定できます。
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="field-label" for="excludeWords">除外ワード</label>
+        <textarea
+          id="excludeWords"
+          class="word-input"
+          placeholder="例：休載&#10;中止"
+          disabled></textarea>
+        <div class="help">
+          入力したワードが1つでも含まれるレコードは除外します。
+          改行・カンマ・読点で複数指定できます。
         </div>
       </div>
 
@@ -975,6 +1010,30 @@ function filterOptions(id) {
 
 
 /* =====================================================
+   ワード検索補助
+===================================================== */
+
+// 改行・半角カンマ・全角カンマ・読点で複数ワードに分割
+function parseWordList(value) {
+  return [...new Set(
+    String(value || '')
+      .split(/[\\n\\r,，、]+/)
+      .map(word => word.trim())
+      .filter(Boolean)
+  )];
+}
+
+// 大文字/小文字や全角/半角の差をできるだけ吸収して比較
+function normalizeSearchText(value) {
+  return String(value || '')
+    .normalize('NFKC')
+    .toLocaleLowerCase('ja')
+    .replace(/\\s+/g, ' ')
+    .trim();
+}
+
+
+/* =====================================================
    検索
 ===================================================== */
 
@@ -986,6 +1045,14 @@ function searchRecords() {
 
   const selectedTypes = selectedValues.types;
   const selectedMembers = selectedValues.members;
+
+  // ワードは改行・半角/全角カンマ・読点で区切る
+  const includeWords = parseWordList(
+    document.getElementById('includeWords').value
+  );
+  const excludeWords = parseWordList(
+    document.getElementById('excludeWords').value
+  );
 
   if (startDate && endDate && startDate > endDate) {
     alert('開始日は終了日より前の日付を指定してください。');
@@ -1015,6 +1082,33 @@ function searchRecords() {
     if (
       selectedMembers.size &&
       !record.members.some(member => selectedMembers.has(member))
+    ) {
+      return false;
+    }
+
+    // ワード検索対象（タイプ・タイトル・メンバー）
+    const searchableText = normalizeSearchText([
+      record.type,
+      record.title,
+      ...record.members
+    ].join(' '));
+
+    // 含まれるワード：指定したすべてのワードが必要（AND）
+    if (
+      includeWords.length &&
+      !includeWords.every(word =>
+        searchableText.includes(normalizeSearchText(word))
+      )
+    ) {
+      return false;
+    }
+
+    // 除外ワード：1つでも一致したら除外
+    if (
+      excludeWords.length &&
+      excludeWords.some(word =>
+        searchableText.includes(normalizeSearchText(word))
+      )
     ) {
       return false;
     }
@@ -1224,6 +1318,8 @@ function addCell(tr, value, className) {
 function resetSearch() {
   document.getElementById('startDate').value = '';
   document.getElementById('endDate').value = '';
+  document.getElementById('includeWords').value = '';
+  document.getElementById('excludeWords').value = '';
 
   clearSelection('types');
   clearSelection('members');
@@ -1370,6 +1466,8 @@ function setLoading(loading) {
     'endDate',
     'typesSearch',
     'membersSearch',
+    'includeWords',
+    'excludeWords',
     'searchButton',
     'resetButton',
     'updateButton'
