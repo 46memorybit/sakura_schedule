@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>櫻坂46 メディア情報検索</title>
+
+<style>
+:root {
+  --main: #e86a9a;
+  --main-light: #fde8ef;
+  --border: #e5e5e5;
+  --text: #333;
+  --sub: #777;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 24px 16px;
+  background: #fafafa;
+  color: var(--text);
+  font-family: "Noto Sans JP", sans-serif;
+}
+
+.container {
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+h1 {
+  font-size: 24px;
+  margin: 0 0 8px;
+}
+
+.description {
+  color: var(--sub);
+  font-size: 13px;
+  margin-bottom: 24px;
+}
+
+.panel {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+.panel h2 {
+  font-size: 17px;
+  margin: 0 0 18px;
+}
+
+.status {
+  padding: 12px 15px;
+  background: #f5f5f5;
+  border-radius: 8px;
+  font-size: 13px;
+  margin-bottom: 18px;
+}
+
+.status.error {
+  background: #fff0f0;
+  color: #c62828;
+}
+
+.status.success {
+  background: #effaf2;
+  color: #287b3b;
+}
+
+.progress {
+  height: 5px;
+  background: #eee;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-top: 9px;
+}
+
+.progress-bar {
+  width: 0;
+  height: 100%;
+  background: var(--main);
+  transition: width .2s;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.form-group {
+  min-width: 0;
+}
+
+.form-group.full {
+  grid-column: 1 / -1;
+}
+
+label {
+  display: block;
+  font-size: 13px;
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+
+input[type="date"],
+select {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 10px;
+  background: #fff;
+  color: var(--text);
+  font-size: 14px;
+}
+
+select[multiple] {
+  height: 180px;
+}
+
+select:disabled,
+input:disabled {
+  background: #f5f5f5;
+  color: #aaa;
+}
+
+.help {
+  color: var(--sub);
+  font-size: 12px;
+  margin-top: 6px;
+}
+
+.selection-actions {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  border-radius: 7px;
+  padding: 10px 16px;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: .45;
+}
+
+.small-button {
+  padding: 6px 11px;
+  background: #f1f1f1;
+  color: #555;
+  font-size: 12px;
+}
+
+.primary-button {
+  background: var(--main);
+  color: #fff;
+}
+
+.secondary-button {
+  background: #eee;
+  color: #444;
+}
+
+.button-area {
+  display: flex;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.button-area button {
+  flex: 1;
+}
+
+.result-info {
+  font-size: 13px;
+  color: var(--sub);
+  margin-bottom: 12px;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  background: #fff;
+}
+
+th, td {
+  border-bottom: 1px solid var(--border);
+  padding: 12px 10px;
+  text-align: left;
+  vertical-align: top;
+}
+
+th {
+  background: #fafafa;
+  white-space: nowrap;
+}
+
+td.date {
+  white-space: nowrap;
+  min-width: 100px;
+}
+
+td.type {
+  white-space: nowrap;
+  min-width: 75px;
+}
+
+td.title {
+  min-width: 220px;
+}
+
+td.members {
+  min-width: 150px;
+}
+
+.empty {
+  text-align: center;
+  color: var(--sub);
+  padding: 35px 10px;
+}
+
+.hidden {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  body {
+    padding: 16px 10px;
+  }
+
+  h1 {
+    font-size: 20px;
+  }
+
+  .panel {
+    padding: 15px;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .form-group.full {
+    grid-column: auto;
+  }
+
+  .button-area {
+    flex-direction: column;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <h1>櫻坂46 メディア情報検索</h1>
+  <div class="description">
+    2020年〜2026年のメディア情報を検索できます。
+  </div>
+
+  <!-- 読み込み状況 -->
+  <div id="status" class="status">
+    データを読み込んでいます...
+    <div class="progress">
+      <div id="progressBar" class="progress-bar"></div>
+    </div>
+  </div>
+
+  <!-- 検索条件 -->
+  <section class="panel">
+
+    <h2>検索条件</h2>
+
+    <div class="form-grid">
+
+      <div class="form-group">
+        <label for="startDate">開始日</label>
+        <input type="date" id="startDate" disabled>
+      </div>
+
+      <div class="form-group">
+        <label for="endDate">終了日</label>
+        <input type="date" id="endDate" disabled>
+      </div>
+
+      <div class="form-group">
+        <label for="types">タイプ</label>
+
+        <div class="selection-actions">
+          <button type="button" class="small-button"
+            onclick="selectAll('types')">全選択</button>
+
+          <button type="button" class="small-button"
+            onclick="clearSelection('types')">全解除</button>
+        </div>
+
+        <select id="types" multiple disabled></select>
+
+        <div class="help">複数選択できます。未選択の場合はすべて対象です。</div>
+      </div>
+
+      <div class="form-group">
+        <label for="members">メンバー</label>
+
+        <div class="selection-actions">
+          <button type="button" class="small-button"
+            onclick="selectAll('members')">全選択</button>
+
+          <button type="button" class="small-button"
+            onclick="clearSelection('members')">全解除</button>
+        </div>
+
+        <select id="members" multiple disabled></select>
+
+        <div class="help">複数選択できます。未選択の場合はすべて対象です。</div>
+      </div>
+
+    </div>
+
+    <div class="button-area">
+      <button id="searchButton" class="primary-button"
+        onclick="searchRecords()" disabled>
+        検索
+      </button>
+
+      <button id="resetButton" class="secondary-button"
+        onclick="resetSearch()" disabled>
+        リセット
+      </button>
+    </div>
+
+  </section>
+
+  <!-- 検索結果 -->
+  <section class="panel">
+
+    <h2>検索結果</h2>
+
+    <div id="resultInfo" class="result-info">
+      検索条件を指定して「検索」を押してください。
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>日付</th>
+            <th>タイプ</th>
+            <th>タイトル</th>
+            <th>メンバー</th>
+          </tr>
+        </thead>
+
+        <tbody id="resultBody">
+          <tr>
+            <td colspan="4" class="empty">
+              まだ検索されていません。
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </section>
+
+</div>
+
+<script>
+/* =========================================================
+   設定
+========================================================= */
+
+const CONFIG = {
+
+  // 公開GoogleスプレッドシートID
+  SPREADSHEET_ID:
+    '2PACX-1vSoe4dm9-N89RtB46INBNyoHzPSRXuhnLSTduAXsjmaWxL9HbDDy26NWhG-sb65zw',
+
+  // 対象シート
+  SHEETS: [
+    '2020',
+    '2021',
+    '2022',
+    '2023',
+    '2024',
+    '2025',
+    '2026'
+  ],
+
+  // キャッシュ時間：6時間
+  CACHE_TIME: 6 * 60 * 60 * 1000,
+
+  // localStorageの保存キー
+  STORAGE_KEY: 'sakurazaka_media_data_v1'
+};
+
+
+/* =========================================================
+   データ
+========================================================= */
+
+let allRecords = [];
+let dataLoaded = false;
+
+
+/* =========================================================
+   初期処理
+========================================================= */
+
+document.addEventListener('DOMContentLoaded', async () => {
+  await initialize();
+});
+
+
+/**
+ * 起動時に全シートを読み込む
+ */
+async function initialize() {
+
+  setStatus('全シートのデータを確認しています...', 'normal');
+
+  try {
+
+    // キャッシュがあれば利用
+    const cached = loadCache();
+
+    if (cached) {
+
+      allRecords = cached;
+
+      setProgress(100);
+
+      setStatus(
+        `キャッシュから読み込みました。全 ${allRecords.length.toLocaleString()} 件`,
+        'success'
+      );
+
+    } else {
+
+      // 全シートを取得
+      allRecords = await fetchAllSheets();
+
+      // キャッシュ保存
+      saveCache(allRecords);
+
+      setStatus(
+        `全シートの読み込みが完了しました。全 ${allRecords.length.toLocaleString()} 件`,
+        'success'
+      );
+    }
+
+    // タイプ・メンバーの選択肢を生成
+    createOptions();
+
+    // 入力を有効化
+    enableControls();
+
+    dataLoaded = true;
+
+  } catch (error) {
+
+    console.error(error);
+
+    setStatus(
+      'データの読み込みに失敗しました。\n' + error.message +
+      '\n\n公開設定やCSV取得URL、ブラウザのCORS制限を確認してください。',
+      'error'
+    );
+
+    const status = document.getElementById('status');
+
+    const retry = document.createElement('button');
+    retry.textContent = '再読み込み';
+    retry.className = 'primary-button';
+    retry.style.marginTop = '10px';
+    retry.onclick = () => location.reload();
+
+    status.appendChild(document.createElement('br'));
+    status.appendChild(retry);
+  }
+}
+
+
+/* =========================================================
+   全シート取得
+========================================================= */
+
+/**
+ * 全年度のシートを並列取得
+ */
+async function fetchAllSheets() {
+
+  const results = [];
+
+  for (let i = 0; i < CONFIG.SHEETS.length; i++) {
+
+    const sheetName = CONFIG.SHEETS[i];
+
+    setStatus(
+      `${sheetName}年シートを読み込んでいます... (${i + 1}/${CONFIG.SHEETS.length})`,
+      'normal'
+    );
+
+    const records = await fetchSheet(sheetName);
+
+    results.push(...records);
+
+    setProgress(
+      Math.round((i + 1) / CONFIG.SHEETS.length * 100)
+    );
+  }
+
+  return results;
+}
+
+
+/**
+ * 指定シートのCSV取得
+ */
+async function fetchSheet(sheetName) {
+
+  const url =
+    `https://docs.google.com/spreadsheets/d/e/${CONFIG.SPREADSHEET_ID}/pub?output=csv&sheet=${encodeURIComponent(sheetName)}`;
+
+  const response = await fetch(url, {
+    method: 'GET',
+    cache: 'no-store'
+  });
+
+  if (!response.ok) {
+    throw new Error(
+      `${sheetName}年シートの取得に失敗しました。HTTP ${response.status}`
+    );
+  }
+
+  const csv = await response.text();
+
+  if (
+    csv.includes('<!DOCTYPE html>') ||
+    csv.includes('<html')
+  ) {
+    throw new Error(
+      `${sheetName}年シートがCSV形式で取得できませんでした。公開設定を確認してください。`
+    );
+  }
+
+  const rows = parseCSV(csv);
+
+  if (rows.length < 2) {
+    return [];
+  }
+
+  const headers = rows[0].map(v =>
+    String(v).replace(/^\uFEFF/, '').trim()
+  );
+
+  const dateIndex = headers.indexOf('日付');
+  const typeIndex = headers.indexOf('タイプ');
+  const titleIndex = headers.indexOf('タイトル');
+  const memberIndex = headers.indexOf('メンバー');
+
+  if (
+    dateIndex === -1 ||
+    typeIndex === -1 ||
+    titleIndex === -1 ||
+    memberIndex === -1
+  ) {
+    throw new Error(
+      `${sheetName}年シートの列名が正しくありません。必要な列：日付、タイプ、タイトル、メンバー`
+    );
+  }
+
+  return rows.slice(1)
+    .filter(row => row.some(v => String(v || '').trim() !== ''))
+    .map(row => {
+
+      const date = normalizeDate(row[dateIndex] || '');
+
+      const type = String(
+        row[typeIndex] || ''
+      ).trim();
+
+      const title = String(
+        row[titleIndex] || ''
+      ).trim();
+
+      const memberText = String(
+        row[memberIndex] || ''
+      ).trim();
+
+      return {
+        date,
+        type,
+        title,
+        members: splitMembers(memberText)
+      };
+
+    })
+    .filter(record =>
+      record.date ||
+      record.type ||
+      record.title ||
+      record.members.length
+    );
+}
+
+
+/* =========================================================
+   CSVパーサー
+========================================================= */
+
+/**
+ * ダブルクォート・改行を考慮したCSVパーサー
+ */
+function parseCSV(text) {
+
+  const rows = [];
+
+  let row = [];
+  let field = '';
+  let insideQuotes = false;
+
+  for (let i = 0; i < text.length; i++) {
+
+    const char = text[i];
+    const next = text[i + 1];
+
+    if (insideQuotes) {
+
+      if (char === '"' && next === '"') {
+
+        field += '"';
+        i++;
+
+      } else if (char === '"') {
+
+        insideQuotes = false;
+
+      } else {
+
+        field += char;
+      }
+
+    } else {
+
+      if (char === '"') {
+
+        insideQuotes = true;
+
+      } else if (char === ',') {
+
+        row.push(field);
+        field = '';
+
+      } else if (char === '\n') {
+
+        row.push(field);
+        rows.push(row);
+
+        row = [];
+        field = '';
+
+      } else if (char === '\r') {
+
+        // CRLFの場合は次のLFを処理させない
+        if (next === '\n') {
+          i++;
+        }
+
+        row.push(field);
+        rows.push(row);
+
+        row = [];
+        field = '';
+
+      } else {
+
+        field += char;
+      }
+    }
+  }
+
+  if (field !== '' || row.length > 0) {
+
+    row.push(field);
+    rows.push(row);
+  }
+
+  return rows;
+}
+
+
+/* =========================================================
+   データ整形
+========================================================= */
+
+/**
+ * メンバー名の分割
+ */
+function splitMembers(value) {
+
+  if (!value) return [];
+
+  return [...new Set(
+    String(value)
+      .split(/[、,，\n・／/]+/)
+      .map(v => v.trim())
+      .filter(Boolean)
+  )];
+}
+
+
+/**
+ * 日付を yyyy-MM-dd に統一
+ */
+function normalizeDate(value) {
+
+  if (!value) return '';
+
+  const text = String(value).trim();
+
+  // 2020/01/06、2020-01-06、2020年1月6日
+  const match = text.match(
+    /^(\d{4})[年/.-](\d{1,2})[月/.-](\d{1,2})日?$/
+  );
+
+  if (match) {
+
+    return (
+      match[1] + '-' +
+      match[2].padStart(2, '0') + '-' +
+      match[3].padStart(2, '0')
+    );
+  }
+
+  // その他の日付形式
+  const date = new Date(text);
+
+  if (isNaN(date.getTime())) {
+    return '';
+  }
+
+  return [
+    date.getFullYear(),
+    String(date.getMonth() + 1).padStart(2, '0'),
+    String(date.getDate()).padStart(2, '0')
+  ].join('-');
+}
+
+
+/* =========================================================
+   選択肢生成
+========================================================= */
+
+function createOptions() {
+
+  const types = [
+    ...new Set(
+      allRecords
+        .map(record => record.type)
+        .filter(Boolean)
+    )
+  ].sort((a, b) => a.localeCompare(b, 'ja'));
+
+  const members = [
+    ...new Set(
+      allRecords.flatMap(record => record.members)
+    )
+  ].sort((a, b) => a.localeCompare(b, 'ja'));
+
+  populateSelect('types', types);
+  populateSelect('members', members);
+}
+
+
+/**
+ * selectに選択肢を追加
+ */
+function populateSelect(id, values) {
+
+  const select = document.getElementById(id);
+
+  select.innerHTML = '';
+
+  values.forEach(value => {
+
+    const option = document.createElement('option');
+
+    option.value = value;
+    option.textContent = value;
+
+    select.appendChild(option);
+  });
+}
+
+
+/**
+ * 全選択
+ */
+function selectAll(id) {
+
+  const select = document.getElementById(id);
+
+  if (select.disabled) return;
+
+  Array.from(select.options).forEach(option => {
+    option.selected = true;
+  });
+}
+
+
+/**
+ * 全解除
+ */
+function clearSelection(id) {
+
+  const select = document.getElementById(id);
+
+  if (select.disabled) return;
+
+  Array.from(select.options).forEach(option => {
+    option.selected = false;
+  });
+}
+
+
+/* =========================================================
+   検索
+========================================================= */
+
+function searchRecords() {
+
+  if (!dataLoaded) return;
+
+  const startDate =
+    document.getElementById('startDate').value;
+
+  const endDate =
+    document.getElementById('endDate').value;
+
+  const selectedTypes =
+    getSelectedValues('types');
+
+  const selectedMembers =
+    getSelectedValues('members');
+
+  if (startDate && endDate && startDate > endDate) {
+
+    alert('開始日は終了日より前の日付を指定してください。');
+    return;
+  }
+
+  const results = allRecords.filter(record => {
+
+    // 日付
+    if (startDate && record.date < startDate) {
+      return false;
+    }
+
+    if (endDate && record.date > endDate) {
+      return false;
+    }
+
+    // タイプ
+    if (
+      selectedTypes.length > 0 &&
+      !selectedTypes.includes(record.type)
+    ) {
+      return false;
+    }
+
+    // メンバー
+    if (
+      selectedMembers.length > 0 &&
+      !selectedMembers.some(member =>
+        record.members.includes(member)
+      )
+    ) {
+      return false;
+    }
+
+    return true;
+  });
+
+  // 日付の新しい順
+  results.sort((a, b) =>
+    b.date.localeCompare(a.date)
+  );
+
+  displayResults(results);
+}
+
+
+/**
+ * 選択済みの値を取得
+ */
+function getSelectedValues(id) {
+
+  const select = document.getElementById(id);
+
+  return Array.from(select.selectedOptions)
+    .map(option => option.value);
+}
+
+
+/* =========================================================
+   結果表示
+========================================================= */
+
+function displayResults(records) {
+
+  const tbody = document.getElementById('resultBody');
+  const info = document.getElementById('resultInfo');
+
+  tbody.innerHTML = '';
+
+  info.textContent =
+    `${records.length.toLocaleString()} 件見つかりました。`;
+
+  if (records.length === 0) {
+
+    const tr = document.createElement('tr');
+    const td = document.createElement('td');
+
+    td.colSpan = 4;
+    td.className = 'empty';
+    td.textContent = '該当するデータはありません。';
+
+    tr.appendChild(td);
+    tbody.appendChild(tr);
+
+    return;
+  }
+
+  const fragment = document.createDocumentFragment();
+
+  records.forEach(record => {
+
+    const tr = document.createElement('tr');
+
+    addCell(tr, record.date, 'date');
+    addCell(tr, record.type, 'type');
+    addCell(tr, record.title, 'title');
+    addCell(tr, record.members.join('、'), 'members');
+
+    fragment.appendChild(tr);
+  });
+
+  tbody.appendChild(fragment);
+}
+
+
+/**
+ * テーブルセル追加
+ */
+function addCell(tr, value, className) {
+
+  const td = document.createElement('td');
+
+  td.className = className;
+  td.textContent = value || '';
+
+  tr.appendChild(td);
+}
+
+
+/* =========================================================
+   リセット
+========================================================= */
+
+function resetSearch() {
+
+  document.getElementById('startDate').value = '';
+  document.getElementById('endDate').value = '';
+
+  clearSelection('types');
+  clearSelection('members');
+
+  document.getElementById('resultBody').innerHTML = `
+    <tr>
+      <td colspan="4" class="empty">
+        検索条件を指定して「検索」を押してください。
+      </td>
+    </tr>
+  `;
+
+  document.getElementById('resultInfo').textContent =
+    '検索条件を指定して「検索」を押してください。';
+}
+
+
+/* =========================================================
+   キャッシュ
+========================================================= */
+
+/**
+ * キャッシュ読み込み
+ */
+function loadCache() {
+
+  try {
+
+    const raw = localStorage.getItem(CONFIG.STORAGE_KEY);
+
+    if (!raw) return null;
+
+    const cache = JSON.parse(raw);
+
+    if (!cache.timestamp || !Array.isArray(cache.records)) {
+      return null;
+    }
+
+    const elapsed = Date.now() - cache.timestamp;
+
+    if (elapsed > CONFIG.CACHE_TIME) {
+      localStorage.removeItem(CONFIG.STORAGE_KEY);
+      return null;
+    }
+
+    return cache.records;
+
+  } catch (error) {
+
+    console.warn('キャッシュ読み込み失敗', error);
+
+    return null;
+  }
+}
+
+
+/**
+ * キャッシュ保存
+ */
+function saveCache(records) {
+
+  try {
+
+    const cache = {
+      timestamp: Date.now(),
+      records
+    };
+
+    localStorage.setItem(
+      CONFIG.STORAGE_KEY,
+      JSON.stringify(cache)
+    );
+
+  } catch (error) {
+
+    console.warn(
+      'キャッシュ保存に失敗しました。ブラウザの保存容量を確認してください。',
+      error
+    );
+  }
+}
+
+
+/**
+ * キャッシュ削除・再取得
+ */
+async function reloadAllData() {
+
+  localStorage.removeItem(CONFIG.STORAGE_KEY);
+
+  location.reload();
+}
+
+
+/* =========================================================
+   UI制御
+========================================================= */
+
+function enableControls() {
+
+  document.getElementById('startDate').disabled = false;
+  document.getElementById('endDate').disabled = false;
+
+  document.getElementById('types').disabled = false;
+  document.getElementById('members').disabled = false;
+
+  document.getElementById('searchButton').disabled = false;
+  document.getElementById('resetButton').disabled = false;
+}
+
+
+function setStatus(message, type = 'normal') {
+
+  const status = document.getElementById('status');
+
+  status.className = 'status';
+
+  if (type === 'error') {
+    status.classList.add('error');
+  }
+
+  if (type === 'success') {
+    status.classList.add('success');
+  }
+
+  // メッセージはtextContentで安全に表示
+  status.textContent = message;
+
+  if (type === 'normal') {
+
+    const progress = document.createElement('div');
+    progress.className = 'progress';
+
+    const bar = document.createElement('div');
+    bar.id = 'progressBar';
+    bar.className = 'progress-bar';
+
+    progress.appendChild(bar);
+    status.appendChild(progress);
+  }
+}
+
+
+function setProgress(value) {
+
+  const bar = document.getElementById('progressBar');
+
+  if (bar) {
+    bar.style.width = `${value}%`;
+  }
+}
+
+</script>
+
+</body>
+</html>
