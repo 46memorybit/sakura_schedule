@@ -25,7 +25,7 @@ body {
 }
 
 .container {
-  max-width: 1000px;
+  max-width: 1050px;
   margin: auto;
 }
 
@@ -90,7 +90,7 @@ h1 {
 .form-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
+  gap: 20px;
 }
 
 .form-group {
@@ -101,14 +101,15 @@ h1 {
   grid-column: 1 / -1;
 }
 
-label {
+label.field-label {
   display: block;
   font-size: 13px;
   font-weight: bold;
   margin-bottom: 8px;
 }
 
-input[type="date"], select {
+input[type="date"],
+input[type="search"] {
   width: 100%;
   border: 1px solid var(--border);
   border-radius: 7px;
@@ -118,25 +119,95 @@ input[type="date"], select {
   font-size: 14px;
 }
 
-select[multiple] {
-  height: 190px;
-}
-
-select:disabled, input:disabled {
+input:disabled {
   background: #f5f5f5;
   color: #aaa;
+}
+
+.selection-box {
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  overflow: hidden;
+}
+
+.selection-header {
+  padding: 10px;
+  background: #fafafa;
+  border-bottom: 1px solid var(--border);
+}
+
+.selection-actions {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-bottom: 9px;
+}
+
+.small-button {
+  padding: 6px 11px;
+  background: #eee;
+  color: #555;
+  font-size: 12px;
+}
+
+.selection-count {
+  font-size: 12px;
+  color: var(--sub);
+  margin-left: auto;
+}
+
+.selection-search {
+  width: 100%;
+}
+
+.checkbox-list {
+  max-height: 230px;
+  overflow-y: auto;
+  padding: 5px 10px;
+}
+
+.checkbox-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 5px;
+  border-bottom: 1px solid #f2f2f2;
+  font-size: 13px;
+  cursor: pointer;
+  line-height: 1.5;
+}
+
+.checkbox-item:last-child {
+  border-bottom: none;
+}
+
+.checkbox-item:hover {
+  background: #fff6f9;
+}
+
+.checkbox-item input {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  accent-color: var(--main);
+  cursor: pointer;
+}
+
+.checkbox-item span {
+  overflow-wrap: anywhere;
+}
+
+.checkbox-empty {
+  padding: 18px 8px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--sub);
 }
 
 .help {
   color: var(--sub);
   font-size: 12px;
   margin-top: 6px;
-}
-
-.selection-actions {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 8px;
 }
 
 button {
@@ -151,13 +222,6 @@ button {
 button:disabled {
   cursor: not-allowed;
   opacity: .45;
-}
-
-.small-button {
-  padding: 6px 11px;
-  background: #f1f1f1;
-  color: #555;
-  font-size: 12px;
 }
 
 .primary-button {
@@ -238,7 +302,7 @@ td.members {
   padding: 35px 10px;
 }
 
-@media (max-width: 600px) {
+@media (max-width: 650px) {
   body { padding: 16px 10px; }
   h1 { font-size: 20px; }
   .panel { padding: 15px; }
@@ -270,41 +334,85 @@ td.members {
     <div class="form-grid">
 
       <div class="form-group">
-        <label for="startDate">開始日</label>
+        <label class="field-label" for="startDate">開始日</label>
         <input type="date" id="startDate" disabled>
       </div>
 
       <div class="form-group">
-        <label for="endDate">終了日</label>
+        <label class="field-label" for="endDate">終了日</label>
         <input type="date" id="endDate" disabled>
       </div>
 
+      <!-- タイプ -->
       <div class="form-group">
-        <label for="types">タイプ</label>
+        <label class="field-label">タイプ</label>
 
-        <div class="selection-actions">
-          <button type="button" class="small-button"
-            onclick="selectAll('types')">全選択</button>
-          <button type="button" class="small-button"
-            onclick="clearSelection('types')">全解除</button>
+        <div class="selection-box">
+
+          <div class="selection-header">
+            <div class="selection-actions">
+              <button type="button" class="small-button"
+                onclick="selectAll('types')">全選択</button>
+
+              <button type="button" class="small-button"
+                onclick="clearSelection('types')">全解除</button>
+
+              <span id="typesCount" class="selection-count">
+                0件選択
+              </span>
+            </div>
+
+            <input type="search"
+              class="selection-search"
+              id="typesSearch"
+              placeholder="タイプを検索..."
+              oninput="filterOptions('types')"
+              disabled>
+          </div>
+
+          <div id="typesList" class="checkbox-list">
+            <div class="checkbox-empty">読み込み中...</div>
+          </div>
+
         </div>
 
-        <select id="types" multiple disabled></select>
-        <div class="help">複数選択可能。未選択の場合はすべて対象です。</div>
+        <div class="help">複数選択できます。未選択の場合はすべて対象です。</div>
       </div>
 
+      <!-- メンバー -->
       <div class="form-group">
-        <label for="members">メンバー</label>
+        <label class="field-label">メンバー</label>
 
-        <div class="selection-actions">
-          <button type="button" class="small-button"
-            onclick="selectAll('members')">全選択</button>
-          <button type="button" class="small-button"
-            onclick="clearSelection('members')">全解除</button>
+        <div class="selection-box">
+
+          <div class="selection-header">
+            <div class="selection-actions">
+              <button type="button" class="small-button"
+                onclick="selectAll('members')">全選択</button>
+
+              <button type="button" class="small-button"
+                onclick="clearSelection('members')">全解除</button>
+
+              <span id="membersCount" class="selection-count">
+                0件選択
+              </span>
+            </div>
+
+            <input type="search"
+              class="selection-search"
+              id="membersSearch"
+              placeholder="メンバーを検索..."
+              oninput="filterOptions('members')"
+              disabled>
+          </div>
+
+          <div id="membersList" class="checkbox-list">
+            <div class="checkbox-empty">読み込み中...</div>
+          </div>
+
         </div>
 
-        <select id="members" multiple disabled></select>
-        <div class="help">複数選択可能。未選択の場合はすべて対象です。</div>
+        <div class="help">複数選択できます。未選択の場合はすべて対象です。</div>
       </div>
 
     </div>
@@ -338,6 +446,7 @@ td.members {
             <th>メンバー</th>
           </tr>
         </thead>
+
         <tbody id="resultBody">
           <tr>
             <td colspan="4" class="empty">まだ検索されていません。</td>
@@ -355,11 +464,9 @@ td.members {
 ===================================================== */
 
 const CONFIG = {
-  // 公開スプレッドシートID
   SPREADSHEET_ID:
     '2PACX-1vSoe4dm9-N89RtB46INBNyoHzPSRXuhnLSTduAXsjmaWxL9HbDDy26NWhG-sb65zw',
 
-  // 年度と各シートのgid
   SHEETS: [
     { year: '2020', gid: '1022478699' },
     { year: '2021', gid: '1009079466' },
@@ -370,15 +477,19 @@ const CONFIG = {
     { year: '2026', gid: '1633740966' }
   ],
 
-  // キャッシュ有効期間：6時間
   CACHE_TIME: 6 * 60 * 60 * 1000,
 
-  // 旧バージョンのキャッシュと区別する
-  STORAGE_KEY: 'sakurazaka_media_data_gid_v2'
+  STORAGE_KEY: 'sakurazaka_media_checkbox_v3'
 };
 
 let allRecords = [];
 let dataLoaded = false;
+
+// チェックボックスの選択状態を保持
+const selectedValues = {
+  types: new Set(),
+  members: new Set()
+};
 
 
 /* =====================================================
@@ -414,6 +525,7 @@ async function initialize() {
     }
 
     createOptions();
+
     dataLoaded = true;
     setLoading(false);
 
@@ -460,20 +572,15 @@ async function fetchAllSheets() {
     );
   }
 
-  // 取得件数の内訳を表示
-  const detail = counts
-    .map(item => `${item.year}年：${item.count.toLocaleString()}件`)
-    .join('\n');
-
-  console.log('年度別取得件数\n' + detail);
-  console.log('総取得件数：' + records.length);
+  console.table(counts);
+  console.log('総取得件数：', records.length);
 
   return records;
 }
 
 
 /* =====================================================
-   指定gidのCSV取得
+   CSV取得
 ===================================================== */
 
 async function fetchSheet(sheet) {
@@ -498,7 +605,7 @@ async function fetchSheet(sheet) {
     csv.includes('<html')
   ) {
     throw new Error(
-      `${sheet.year}年シートがCSV形式ではありません。公開設定を確認してください。`
+      `${sheet.year}年シートがCSV形式ではありません。`
     );
   }
 
@@ -519,26 +626,19 @@ async function fetchSheet(sheet) {
 
   if ([dateIndex, typeIndex, titleIndex, memberIndex].some(i => i < 0)) {
     throw new Error(
-      `${sheet.year}年シートの列名が一致しません。\n取得した列名：${headers.join(' / ')}`
+      `${sheet.year}年シートの列名が一致しません。\n${headers.join(' / ')}`
     );
   }
 
   const result = rows.slice(1)
     .filter(row => row.some(v => String(v || '').trim() !== ''))
-    .map(row => {
-      const date = normalizeDate(row[dateIndex] || '');
-      const type = String(row[typeIndex] || '').trim();
-      const title = String(row[titleIndex] || '').trim();
-      const memberText = String(row[memberIndex] || '').trim();
-
-      return {
-        date,
-        type,
-        title,
-        members: splitMembers(memberText),
-        year: sheet.year
-      };
-    })
+    .map(row => ({
+      date: normalizeDate(row[dateIndex] || ''),
+      type: String(row[typeIndex] || '').trim(),
+      title: String(row[titleIndex] || '').trim(),
+      members: splitMembers(row[memberIndex] || ''),
+      year: sheet.year
+    }))
     .filter(r => r.date || r.type || r.title || r.members.length);
 
   console.log(`${sheet.year}年：${result.length}件取得`);
@@ -647,11 +747,10 @@ function normalizeDate(value) {
 
 
 /* =====================================================
-   タイプ・メンバー選択肢
+   チェックボックス生成
 ===================================================== */
 
 function createOptions() {
-  // 全年度のデータから抽出
   const types = [
     ...new Set(
       allRecords.map(r => r.type).filter(Boolean)
@@ -664,40 +763,132 @@ function createOptions() {
     )
   ].sort((a, b) => a.localeCompare(b, 'ja'));
 
-  populateSelect('types', types);
-  populateSelect('members', members);
+  createCheckboxList('types', types);
+  createCheckboxList('members', members);
 
-  console.log('タイプ数：' + types.length);
-  console.log('メンバー数：' + members.length);
+  console.log('タイプ数：', types.length);
+  console.log('メンバー数：', members.length);
 }
 
-function populateSelect(id, values) {
-  const select = document.getElementById(id);
-  select.innerHTML = '';
 
-  values.forEach(value => {
-    const option = document.createElement('option');
-    option.value = value;
-    option.textContent = value;
-    select.appendChild(option);
+/**
+ * チェックボックス一覧を作る
+ */
+function createCheckboxList(id, values) {
+  const container = document.getElementById(id + 'List');
+
+  container.innerHTML = '';
+
+  selectedValues[id].clear();
+
+  if (!values.length) {
+    container.innerHTML =
+      '<div class="checkbox-empty">選択肢がありません。</div>';
+    updateSelectionCount(id);
+    return;
+  }
+
+  const fragment = document.createDocumentFragment();
+
+  values.forEach((value, index) => {
+    const label = document.createElement('label');
+    label.className = 'checkbox-item';
+    label.dataset.value = value;
+
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.value = value;
+    checkbox.id = `${id}_${index}`;
+
+    checkbox.addEventListener('change', () => {
+      if (checkbox.checked) {
+        selectedValues[id].add(value);
+      } else {
+        selectedValues[id].delete(value);
+      }
+
+      updateSelectionCount(id);
+    });
+
+    const text = document.createElement('span');
+    text.textContent = value;
+
+    label.appendChild(checkbox);
+    label.appendChild(text);
+
+    fragment.appendChild(label);
   });
+
+  container.appendChild(fragment);
+
+  updateSelectionCount(id);
 }
 
+
+/**
+ * 全選択
+ */
 function selectAll(id) {
-  const select = document.getElementById(id);
-  if (select.disabled) return;
+  if (!dataLoaded) return;
 
-  Array.from(select.options).forEach(option => {
-    option.selected = true;
+  const container = document.getElementById(id + 'List');
+
+  container.querySelectorAll('.checkbox-item').forEach(label => {
+    const checkbox = label.querySelector('input');
+
+    // 検索フィルターで隠れている項目も含めて全選択
+    checkbox.checked = true;
+    selectedValues[id].add(checkbox.value);
   });
+
+  updateSelectionCount(id);
 }
 
-function clearSelection(id) {
-  const select = document.getElementById(id);
-  if (select.disabled) return;
 
-  Array.from(select.options).forEach(option => {
-    option.selected = false;
+/**
+ * 全解除
+ */
+function clearSelection(id) {
+  if (!dataLoaded) return;
+
+  const container = document.getElementById(id + 'List');
+
+  container.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
+    checkbox.checked = false;
+  });
+
+  selectedValues[id].clear();
+
+  updateSelectionCount(id);
+}
+
+
+/**
+ * 選択件数表示
+ */
+function updateSelectionCount(id) {
+  const count = selectedValues[id].size;
+
+  const element = document.getElementById(id + 'Count');
+
+  element.textContent = `${count}件選択`;
+}
+
+
+/**
+ * 選択肢検索
+ */
+function filterOptions(id) {
+  const keyword = document.getElementById(id + 'Search')
+    .value.trim().toLowerCase();
+
+  const container = document.getElementById(id + 'List');
+
+  container.querySelectorAll('.checkbox-item').forEach(label => {
+    const value = label.dataset.value.toLowerCase();
+
+    label.style.display =
+      value.includes(keyword) ? 'flex' : 'none';
   });
 }
 
@@ -711,8 +902,9 @@ function searchRecords() {
 
   const startDate = document.getElementById('startDate').value;
   const endDate = document.getElementById('endDate').value;
-  const selectedTypes = getSelectedValues('types');
-  const selectedMembers = getSelectedValues('members');
+
+  const selectedTypes = selectedValues.types;
+  const selectedMembers = selectedValues.members;
 
   if (startDate && endDate && startDate > endDate) {
     alert('開始日は終了日より前の日付を指定してください。');
@@ -724,13 +916,13 @@ function searchRecords() {
     if (endDate && record.date > endDate) return false;
 
     if (
-      selectedTypes.length &&
-      !selectedTypes.includes(record.type)
+      selectedTypes.size &&
+      !selectedTypes.has(record.type)
     ) return false;
 
     if (
-      selectedMembers.length &&
-      !selectedMembers.some(member => record.members.includes(member))
+      selectedMembers.size &&
+      !record.members.some(member => selectedMembers.has(member))
     ) return false;
 
     return true;
@@ -739,12 +931,6 @@ function searchRecords() {
   results.sort((a, b) => b.date.localeCompare(a.date));
 
   displayResults(results);
-}
-
-function getSelectedValues(id) {
-  return Array.from(
-    document.getElementById(id).selectedOptions
-  ).map(option => option.value);
 }
 
 
@@ -792,8 +978,10 @@ function displayResults(records) {
 
 function addCell(tr, value, className) {
   const td = document.createElement('td');
+
   td.className = className;
   td.textContent = value || '';
+
   tr.appendChild(td);
 }
 
@@ -808,6 +996,12 @@ function resetSearch() {
 
   clearSelection('types');
   clearSelection('members');
+
+  document.getElementById('typesSearch').value = '';
+  document.getElementById('membersSearch').value = '';
+
+  filterOptions('types');
+  filterOptions('members');
 
   document.getElementById('resultBody').innerHTML = `
     <tr>
@@ -829,6 +1023,7 @@ function resetSearch() {
 function loadCache() {
   try {
     const raw = localStorage.getItem(CONFIG.STORAGE_KEY);
+
     if (!raw) return null;
 
     const cache = JSON.parse(raw);
@@ -883,30 +1078,25 @@ async function forceUpdate() {
   }
 
   setLoading(true);
-
-  // 旧データをいったん画面から外す
   dataLoaded = false;
-  allRecords = [];
 
   try {
-    setStatus('キャッシュを無視して全シートを再取得します...');
+    setStatus('キャッシュを削除して全シートを再取得します...');
 
-    // キャッシュを削除
     localStorage.removeItem(CONFIG.STORAGE_KEY);
 
-    // 全年度を再取得
+    // 7シートをすべて再取得
     const newRecords = await fetchAllSheets();
 
-    // 全件取得成功後にデータを入れ替える
     allRecords = newRecords;
 
-    // 新しいキャッシュを保存
+    // 新しいキャッシュ保存
     saveCache(allRecords);
 
     // 選択肢を再生成
     createOptions();
 
-    // 検索結果を初期化
+    // 検索条件と結果をリセット
     resetSearch();
 
     dataLoaded = true;
@@ -922,8 +1112,7 @@ async function forceUpdate() {
     console.error(error);
 
     setStatus(
-      '強制更新に失敗しました。\n' + error.message +
-      '\nページを再読み込みして再度お試しください。',
+      '強制更新に失敗しました。\n' + error.message,
       'error'
     );
 
@@ -941,8 +1130,8 @@ function setLoading(loading) {
   const ids = [
     'startDate',
     'endDate',
-    'types',
-    'members',
+    'typesSearch',
+    'membersSearch',
     'searchButton',
     'resetButton',
     'updateButton'
@@ -990,5 +1179,6 @@ function setProgress(value) {
   }
 }
 </script>
+
 </body>
 </html>
