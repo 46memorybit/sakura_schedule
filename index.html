@@ -93,13 +93,9 @@ h1 {
   gap: 20px;
 }
 
-.form-group {
-  min-width: 0;
-}
+.form-group { min-width: 0; }
 
-.form-group.full {
-  grid-column: 1 / -1;
-}
+.form-group.full { grid-column: 1 / -1; }
 
 label.field-label {
   display: block;
@@ -156,9 +152,7 @@ input:disabled {
   margin-left: auto;
 }
 
-.selection-search {
-  width: 100%;
-}
+.selection-search { width: 100%; }
 
 .checkbox-list {
   max-height: 230px;
@@ -177,13 +171,9 @@ input:disabled {
   line-height: 1.5;
 }
 
-.checkbox-item:last-child {
-  border-bottom: none;
-}
+.checkbox-item:last-child { border-bottom: none; }
 
-.checkbox-item:hover {
-  background: #fff6f9;
-}
+.checkbox-item:hover { background: #fff6f9; }
 
 .checkbox-item input {
   width: 17px;
@@ -193,9 +183,7 @@ input:disabled {
   cursor: pointer;
 }
 
-.checkbox-item span {
-  overflow-wrap: anywhere;
-}
+.checkbox-item span { overflow-wrap: anywhere; }
 
 .checkbox-empty {
   padding: 18px 8px;
@@ -245,19 +233,99 @@ button:disabled {
   margin-top: 22px;
 }
 
-.button-area button {
-  flex: 1;
-}
+.button-area button { flex: 1; }
 
 .result-info {
   font-size: 13px;
   color: var(--sub);
+  margin-bottom: 18px;
+}
+
+/* ランキング */
+
+.ranking-section {
+  margin-bottom: 24px;
+}
+
+.ranking-title {
+  font-size: 15px;
+  font-weight: bold;
   margin-bottom: 12px;
 }
 
-.table-wrap {
-  overflow-x: auto;
+.ranking-info {
+  color: var(--sub);
+  font-size: 12px;
+  margin-bottom: 10px;
 }
+
+.ranking-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.ranking-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  background: #fff;
+}
+
+.ranking-table th,
+.ranking-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.ranking-table th {
+  background: #fafafa;
+  white-space: nowrap;
+}
+
+.ranking-table tr:last-child td { border-bottom: none; }
+
+.ranking-number {
+  width: 65px;
+  text-align: center !important;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.ranking-count {
+  width: 100px;
+  text-align: right !important;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.ranking-bar-wrap { min-width: 100px; }
+
+.ranking-bar {
+  height: 9px;
+  background: var(--light);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.ranking-bar-inner {
+  height: 100%;
+  background: var(--main);
+  border-radius: 10px;
+}
+
+.ranking-empty {
+  text-align: center;
+  color: var(--sub);
+  padding: 20px;
+  font-size: 13px;
+}
+
+/* 検索結果 */
+
+.table-wrap { overflow-x: auto; }
 
 table {
   width: 100%;
@@ -288,13 +356,9 @@ td.type {
   min-width: 75px;
 }
 
-td.title {
-  min-width: 220px;
-}
+td.title { min-width: 220px; }
 
-td.members {
-  min-width: 150px;
-}
+td.members { min-width: 150px; }
 
 .empty {
   text-align: center;
@@ -317,6 +381,7 @@ td.members {
 <div class="container">
 
   <h1>櫻坂46 メディア情報検索</h1>
+
   <div class="description">
     2020年〜2026年のメディア情報を検索できます。
   </div>
@@ -328,6 +393,7 @@ td.members {
     </div>
   </div>
 
+  <!-- 検索条件 -->
   <section class="panel">
     <h2>検索条件</h2>
 
@@ -348,8 +414,8 @@ td.members {
         <label class="field-label">タイプ</label>
 
         <div class="selection-box">
-
           <div class="selection-header">
+
             <div class="selection-actions">
               <button type="button" class="small-button"
                 onclick="selectAll('types')">全選択</button>
@@ -373,10 +439,11 @@ td.members {
           <div id="typesList" class="checkbox-list">
             <div class="checkbox-empty">読み込み中...</div>
           </div>
-
         </div>
 
-        <div class="help">複数選択できます。未選択の場合はすべて対象です。</div>
+        <div class="help">
+          複数選択できます。未選択の場合はすべて対象です。
+        </div>
       </div>
 
       <!-- メンバー -->
@@ -384,8 +451,8 @@ td.members {
         <label class="field-label">メンバー</label>
 
         <div class="selection-box">
-
           <div class="selection-header">
+
             <div class="selection-actions">
               <button type="button" class="small-button"
                 onclick="selectAll('members')">全選択</button>
@@ -409,10 +476,11 @@ td.members {
           <div id="membersList" class="checkbox-list">
             <div class="checkbox-empty">読み込み中...</div>
           </div>
-
         </div>
 
-        <div class="help">複数選択できます。未選択の場合はすべて対象です。</div>
+        <div class="help">
+          複数選択できます。未選択の場合はすべて対象です。
+        </div>
       </div>
 
     </div>
@@ -429,6 +497,7 @@ td.members {
     </div>
   </section>
 
+  <!-- 検索結果 -->
   <section class="panel">
     <h2>検索結果</h2>
 
@@ -436,6 +505,20 @@ td.members {
       検索条件を指定して「検索」を押してください。
     </div>
 
+    <!-- メンバーランキング -->
+    <div class="ranking-section">
+      <div class="ranking-title">
+        メンバー登場回数ランキング
+      </div>
+
+      <div id="memberRanking">
+        <div class="ranking-empty">
+          検索するとランキングが表示されます。
+        </div>
+      </div>
+    </div>
+
+    <!-- 検索結果一覧 -->
     <div class="table-wrap">
       <table>
         <thead>
@@ -449,7 +532,9 @@ td.members {
 
         <tbody id="resultBody">
           <tr>
-            <td colspan="4" class="empty">まだ検索されていません。</td>
+            <td colspan="4" class="empty">
+              まだ検索されていません。
+            </td>
           </tr>
         </tbody>
       </table>
@@ -485,7 +570,7 @@ const CONFIG = {
 let allRecords = [];
 let dataLoaded = false;
 
-// チェックボックスの選択状態を保持
+// チェックボックスの選択状態
 const selectedValues = {
   types: new Set(),
   members: new Set()
@@ -670,6 +755,7 @@ function parseCSV(text) {
       } else {
         field += char;
       }
+
     } else {
       if (char === '"') {
         insideQuotes = true;
@@ -771,9 +857,8 @@ function createOptions() {
 }
 
 
-/**
- * チェックボックス一覧を作る
- */
+/* チェックボックス一覧 */
+
 function createCheckboxList(id, values) {
   const container = document.getElementById(id + 'List');
 
@@ -784,6 +869,7 @@ function createCheckboxList(id, values) {
   if (!values.length) {
     container.innerHTML =
       '<div class="checkbox-empty">選択肢がありません。</div>';
+
     updateSelectionCount(id);
     return;
   }
@@ -825,9 +911,8 @@ function createCheckboxList(id, values) {
 }
 
 
-/**
- * 全選択
- */
+/* 全選択 */
+
 function selectAll(id) {
   if (!dataLoaded) return;
 
@@ -836,7 +921,6 @@ function selectAll(id) {
   container.querySelectorAll('.checkbox-item').forEach(label => {
     const checkbox = label.querySelector('input');
 
-    // 検索フィルターで隠れている項目も含めて全選択
     checkbox.checked = true;
     selectedValues[id].add(checkbox.value);
   });
@@ -845,9 +929,8 @@ function selectAll(id) {
 }
 
 
-/**
- * 全解除
- */
+/* 全解除 */
+
 function clearSelection(id) {
   if (!dataLoaded) return;
 
@@ -863,9 +946,8 @@ function clearSelection(id) {
 }
 
 
-/**
- * 選択件数表示
- */
+/* 選択件数表示 */
+
 function updateSelectionCount(id) {
   const count = selectedValues[id].size;
 
@@ -875,9 +957,8 @@ function updateSelectionCount(id) {
 }
 
 
-/**
- * 選択肢検索
- */
+/* 選択肢検索 */
+
 function filterOptions(id) {
   const keyword = document.getElementById(id + 'Search')
     .value.trim().toLowerCase();
@@ -912,22 +993,36 @@ function searchRecords() {
   }
 
   const results = allRecords.filter(record => {
-    if (startDate && record.date < startDate) return false;
-    if (endDate && record.date > endDate) return false;
 
+    // 期間
+    if (startDate && (!record.date || record.date < startDate)) {
+      return false;
+    }
+
+    if (endDate && (!record.date || record.date > endDate)) {
+      return false;
+    }
+
+    // タイプ
     if (
       selectedTypes.size &&
       !selectedTypes.has(record.type)
-    ) return false;
+    ) {
+      return false;
+    }
 
+    // メンバー
     if (
       selectedMembers.size &&
       !record.members.some(member => selectedMembers.has(member))
-    ) return false;
+    ) {
+      return false;
+    }
 
     return true;
   });
 
+  // 日付の新しい順
   results.sort((a, b) => b.date.localeCompare(a.date));
 
   displayResults(results);
@@ -946,6 +1041,9 @@ function displayResults(records) {
 
   info.textContent =
     `${records.length.toLocaleString()} 件見つかりました。`;
+
+  // メンバーランキングも同時に更新
+  displayMemberRanking(records);
 
   if (!records.length) {
     const tr = document.createElement('tr');
@@ -975,6 +1073,139 @@ function displayResults(records) {
 
   tbody.appendChild(fragment);
 }
+
+
+/* =====================================================
+   メンバー登場回数ランキング
+===================================================== */
+
+function displayMemberRanking(records) {
+  const container = document.getElementById('memberRanking');
+
+  // メンバーごとの登場回数を集計
+  const counts = new Map();
+
+  records.forEach(record => {
+
+    // 同一レコード内の重複を除外
+    const members = [...new Set(record.members)];
+
+    members.forEach(member => {
+
+      // メンバー選択がある場合は選択者のみ
+      if (
+        selectedValues.members.size > 0 &&
+        !selectedValues.members.has(member)
+      ) {
+        return;
+      }
+
+      counts.set(
+        member,
+        (counts.get(member) || 0) + 1
+      );
+    });
+  });
+
+  // 登場回数の降順。同数の場合は名前順
+  const ranking = [...counts.entries()]
+    .sort((a, b) => {
+      if (b[1] !== a[1]) {
+        return b[1] - a[1];
+      }
+
+      return a[0].localeCompare(b[0], 'ja');
+    });
+
+  if (!ranking.length) {
+    container.innerHTML = `
+      <div class="ranking-empty">
+        集計対象のメンバーがありません。
+      </div>
+    `;
+    return;
+  }
+
+  const maxCount = ranking[0][1];
+
+  let previousCount = null;
+  let currentRank = 0;
+
+  const rows = ranking.map(([member, count], index) => {
+
+    // 同率順位に対応
+    // 例：1位、1位、3位
+    if (count !== previousCount) {
+      currentRank = index + 1;
+    }
+
+    previousCount = count;
+
+    const percentage = (count / maxCount) * 100;
+
+    return `
+      <tr>
+        <td class="ranking-number">
+          ${currentRank}位
+        </td>
+
+        <td>${escapeHTML(member)}</td>
+
+        <td class="ranking-count">
+          ${count.toLocaleString()}回
+        </td>
+
+        <td class="ranking-bar-wrap">
+          <div class="ranking-bar">
+            <div
+              class="ranking-bar-inner"
+              style="width:${percentage}%"
+            ></div>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join('');
+
+  container.innerHTML = `
+    <div class="ranking-info">
+      集計対象：${ranking.length.toLocaleString()}人
+    </div>
+
+    <div class="ranking-wrap">
+      <table class="ranking-table">
+        <thead>
+          <tr>
+            <th>順位</th>
+            <th>メンバー</th>
+            <th>登場回数</th>
+            <th>比較</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          ${rows}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+
+/* HTMLエスケープ */
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[char]);
+}
+
+
+/* テーブルセル追加 */
 
 function addCell(tr, value, className) {
   const td = document.createElement('td');
@@ -1013,6 +1244,12 @@ function resetSearch() {
 
   document.getElementById('resultInfo').textContent =
     '検索条件を指定して「検索」を押してください。';
+
+  document.getElementById('memberRanking').innerHTML = `
+    <div class="ranking-empty">
+      検索するとランキングが表示されます。
+    </div>
+  `;
 }
 
 
@@ -1048,6 +1285,7 @@ function loadCache() {
     return null;
   }
 }
+
 
 function saveCache(records) {
   try {
@@ -1148,6 +1386,7 @@ function setLoading(loading) {
   }
 }
 
+
 function setStatus(message, type = 'normal') {
   const status = document.getElementById('status');
 
@@ -1171,6 +1410,7 @@ function setStatus(message, type = 'normal') {
   }
 }
 
+
 function setProgress(value) {
   const bar = document.getElementById('progressBar');
 
@@ -1178,6 +1418,7 @@ function setProgress(value) {
     bar.style.width = `${value}%`;
   }
 }
+
 </script>
 
 </body>
